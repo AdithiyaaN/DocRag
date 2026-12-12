@@ -1,0 +1,13 @@
+[build]
+builder = "NIXPACKS"
+
+[build.nixpacksConfig]
+installCmd = "npm install -g pnpm && pnpm install --filter api"
+buildCmd = "pnpm --filter api run db:generate && pnpm --filter api run build"
+
+[deploy]
+startCmd = "cd apps/api && pnpm db:deploy && node dist/index.js"
+healthcheckPath = "/health"
+healthcheckTimeout = 60
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

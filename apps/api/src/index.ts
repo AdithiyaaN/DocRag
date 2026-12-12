@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import authRouter from './routes/auth';
 import documentsRouter from './routes/documents';
+import { embedTexts } from './services/embedder';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -31,6 +32,6 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
 
 app.listen(PORT, () => {
   console.log(`API server running on port ${PORT}`);
+  // Pre-warm the embedding model so the first upload doesn't time out
+  embedTexts(['warmup']).catch(() => {});
 });
-
-export default app;
