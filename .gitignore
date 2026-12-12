@@ -35,3 +35,7 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+# Uploads (user files)
+apps/api/uploads/*
+!apps/api/uploads/.gitkeep

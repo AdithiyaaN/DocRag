@@ -6,8 +6,8 @@ let openaiClient: OpenAI | null = null;
 function getClient(): OpenAI {
   if (!openaiClient) {
     openaiClient = new OpenAI({
-      baseURL: 'https://api.x.ai/v1',
-      apiKey: process.env.XAI_API_KEY!,
+      baseURL: 'https://api.groq.com/openai/v1',
+      apiKey: process.env.GROQ_API_KEY!,
     });
   }
   return openaiClient;
@@ -50,7 +50,7 @@ export async function generateAnswer(
   const userMessage = `Context passages:\n\n${contextBlock}\n\nQuestion: ${question}`;
 
   const completion = await client.chat.completions.create({
-    model: 'grok-3-mini',
+    model: 'openai/gpt-oss-20b',
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: userMessage },

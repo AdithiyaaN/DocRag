@@ -28,7 +28,7 @@ pnpm install
 
 # 3. Configure the API
 cp apps/api/.env.example apps/api/.env
-# Edit apps/api/.env — set JWT_SECRET and XAI_API_KEY
+# Edit apps/api/.env — set JWT_SECRET and GROQ_API_KEY
 
 # 4. Configure the frontend
 cp apps/web/.env.example apps/web/.env.local
@@ -56,7 +56,7 @@ Express + TypeScript (Railway)
   ├── ChromaDB (Railway Docker)     — vector embeddings, per-user collections
   ├── Railway Volume (/uploads)     — raw PDF files
   ├── @xenova/transformers (local)  — all-MiniLM-L6-v2 embeddings, free
-  └── xAI Grok API                  — chat completions only
+  └── Groq API (free)                — chat completions, llama-3.3-70b-versatile
 ```
 
 **Upload flow:**
@@ -71,7 +71,7 @@ Express + TypeScript (Railway)
 1. User submits a question
 2. Question is embedded with the same local model
 3. ChromaDB returns the top-5 most similar chunks (cosine similarity), filtered to the user's collection
-4. Chunks + question are sent to Grok (grok-3-mini) with a system prompt that forbids answering outside the provided context
+4. Chunks + question are sent to Groq (`llama-3.3-70b-versatile`) with a system prompt that forbids answering outside the provided context
 5. Answer + source citations (document name, page, excerpt) are returned to the frontend
 
 ---
@@ -82,7 +82,7 @@ Express + TypeScript (Railway)
 Simple to implement and works across Vercel + Railway deployments. The trade-off is XSS exposure: a script injected into the page could read the token. For v1 this is acceptable; production should move to httpOnly cookies via a Next.js API route proxy.
 
 **Local embeddings (@xenova/transformers)**
-xAI doesn't offer a free embeddings endpoint. Running `all-MiniLM-L6-v2` in-process keeps everything free. The downside is a ~200ms cold-start on the first embed call while the model downloads, and slightly lower quality than larger hosted models. Switching to a paid embedding API (OpenAI, Cohere) is a one-file change in `embedder.ts`.
+Groq doesn't offer an embeddings endpoint. Running `all-MiniLM-L6-v2` in-process keeps everything free. The downside is a ~200ms cold-start on the first embed call while the model downloads, and slightly lower quality than larger hosted models. Switching to a paid embedding API (OpenAI, Cohere) is a one-file change in `embedder.ts`.
 
 **pdfjs-dist for extraction**
 Good general-purpose extraction, runs in-process, no cost. It represents tables as extracted text spans, which works for simple tables but loses structure in complex ones (merged cells, rotated headers). For better table handling, a paid service like LlamaParse would be a drop-in replacement.
@@ -99,7 +99,7 @@ The upload endpoint returns a 202 immediately and processes the PDF in the backg
 
 - **Rate limiting** — not critical for v1; add `express-rate-limit` before exposing publicly
 - **Refresh tokens** — 7-day JWT is a reasonable v1 trade-off; worth adding for production
-- **Streaming responses** — Grok supports streaming; skipped to keep the frontend simple
+- **Streaming responses** — Groq supports streaming; skipped to keep the frontend simple
 - **File type validation beyond MIME** — multer checks the MIME type but not the magic bytes; a production app should validate the PDF header
 - **Virus scanning** — out of scope for v1
 - **Full-text search fallback** — if ChromaDB finds no chunks above a similarity threshold, a Postgres full-text search fallback would improve recall
