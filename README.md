@@ -6,22 +6,34 @@ Ask questions in plain English and get cited answers from your own documents.
 
 ## Quickstart
 
+**macOS / Linux:**
 ```bash
 git clone https://github.com/AdithiyaaN/DocRag.git
 cd DocRag
 bash setup.sh
 ```
 
-That's it. The script will:
-- Install Homebrew, Node.js, pnpm, Python 3.11, and PostgreSQL if missing
+**Windows:**
+```
+git clone https://github.com/AdithiyaaN/DocRag.git
+cd DocRag
+```
+Then double-click `setup.bat`, or in PowerShell:
+```powershell
+powershell -ExecutionPolicy Bypass -File setup.ps1
+```
+
+The script will:
+- Install Node.js, pnpm, Python 3.11, and PostgreSQL if missing
+  - macOS: via Homebrew
+  - Linux: via apt (Debian/Ubuntu) or dnf (Fedora/RHEL)
+  - Windows: via winget (built into Windows 10/11)
 - Install ChromaDB and start it locally
-- Create the database and run migrations
+- Create the Postgres database and run migrations
 - Ask for your Groq API key (free at [console.groq.com](https://console.groq.com))
 - Install all dependencies and start both servers
 
 The app opens at **[http://localhost:3000](http://localhost:3000)**.
-
-> **macOS only.** The setup script uses Homebrew. Linux support would need minor changes (swap `brew` for `apt`/`dnf`).
 
 ---
 
